@@ -1,0 +1,43 @@
+import { Router } from 'express';
+import { generateSql } from '../services/sql.service';
+import { validateSql } from '../utils/sqlValidator';
+import { executeAndAnalyze } from '../services/analysis.service';
+
+const router = Router();
+
+router.post('/', async (req, res) => {
+  const { question } = req.body;
+
+  if (!question) {
+    return res.status(400).json({ error: 'Question is required' });
+  }
+
+  try {
+    // 1. Generate SQL
+    const sql = await generateSql(question);
+
+    // 2. Validate SQL
+    const validation = validateSql(sql);
+    if (!validation.isValid) {
+      return res.status(400).json({ 
+        error: 'Generated SQL was unsafe or invalid', 
+        details: validation.error,
+        sql 
+      });
+    }
+
+    // 3. Execute and Analyze
+    const { data, summary } = await executeAndAnalyze(sql, question);
+
+    res.json({
+      sql,
+      data,
+      summary
+    });
+  } catch (error: any) {
+    console.error('Query endpoint error:', error);
+    res.status(500).json({ error: 'An error occurred while processing the query', details: error.message });
+  }
+});
+
+export default router;
