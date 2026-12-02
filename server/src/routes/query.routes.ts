@@ -1,11 +1,13 @@
-import { Router } from 'express';
+import { Router, Response } from 'express';
 import { generateSql } from '../services/sql.service';
 import { validateSql } from '../utils/sqlValidator';
 import { executeAndAnalyze } from '../services/analysis.service';
+import { optionalAuth, AuthRequest } from '../middleware/auth.middleware';
+import { recordQueryHistory } from '../services/auth.service';
 
 const router = Router();
 
-router.post('/', async (req, res) => {
+router.post('/', optionalAuth, async (req: AuthRequest, res: Response) => {
   const { question } = req.body;
 
   if (!question) {
@@ -28,6 +30,16 @@ router.post('/', async (req, res) => {
 
     // 3. Execute and Analyze
     const { data, summary } = await executeAndAnalyze(sql, question);
+
+    // 4. Record query in the authenticated user's profile history
+    if (req.user) {
+      await recordQueryHistory(req.user.id, {
+        question,
+        sql,
+        summary,
+        rowCount: Array.isArray(data) ? data.length : 0,
+      });
+    }
 
     res.json({
       sql,
