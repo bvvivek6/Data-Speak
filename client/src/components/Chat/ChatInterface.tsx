@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useChatStore } from '../../store/chatStore';
+import { useAuthStore } from '../../store/authStore';
 import { sendQuery, transcribeAudio } from '../../api';
 import { MicrophoneInput } from './MicrophoneInput';
 import { MessageBubble } from './MessageBubble';
@@ -7,6 +8,7 @@ import { Send, Loader2 } from 'lucide-react';
 
 export const ChatInterface: React.FC = () => {
   const { messages, isProcessing, addMessage, setProcessing } = useChatStore();
+  const { user } = useAuthStore();
   const [inputText, setInputText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -71,11 +73,13 @@ export const ChatInterface: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen max-w-4xl mx-auto bg-gray-50/50 pt-8 pb-4 px-4 sm:px-6">
+    <div className="flex flex-col h-[calc(100vh-4rem)] max-w-4xl mx-auto bg-gray-50/50 pt-6 pb-4 px-4 sm:px-6">
       <div className="flex-1 overflow-y-auto mb-4 p-4 rounded-xl space-y-6 scrollbar-thin scrollbar-thumb-gray-300">
         {messages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-gray-500">
-            <h2 className="text-2xl font-bold mb-2 text-gray-700">Data Speaks 2.0</h2>
+          <div className="h-full flex flex-col items-center justify-center text-gray-500 text-center">
+            <h2 className="text-2xl font-bold mb-2 text-gray-700">
+              {user ? `Welcome, ${user.name}` : 'Data Speaks 2.0'}
+            </h2>
             <p>Ask a question about your database using text or voice.</p>
           </div>
         ) : (

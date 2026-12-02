@@ -15,6 +15,7 @@ interface ChatState {
   isProcessing: boolean;
   addMessage: (message: Omit<ChatMessage, 'id' | 'timestamp'>) => void;
   setProcessing: (status: boolean) => void;
+  clearMessages: () => void;
 }
 
 export const useChatStore = create<ChatState>((set) => ({
@@ -28,4 +29,5 @@ export const useChatStore = create<ChatState>((set) => ({
       ]
     })),
   setProcessing: (status) => set({ isProcessing: status }),
+  clearMessages: () => set({ messages: [], isProcessing: false }),
 }));
